@@ -16,6 +16,7 @@ local TAV_Defaults = {
 			["backgroundColor"] = { ["r"] = 0.25, ["g"] = 0.25, ["b"] = 0.25, ["a"] = 1 },
 			["showIssues"] = false,
 			["enableBindings"] = true,
+			["favorites"] = {},
 		},
 	},
 }
@@ -91,6 +92,7 @@ function TAV:OnEnable()
 				["texture"] = texture,
 				["sortKey"] = GenerateSortKey(name or tostring(texture)),
 				["priority"] = RESULT_PRIORITY.none,
+				["isFavorite"] = TAV:IsTextureFavorite(texture)
 			}
 			tinsert(self.displayList, entryInfo)
 			tinsert(self.filteredList, entryInfo)
@@ -98,6 +100,10 @@ function TAV:OnEnable()
 	end
 
 	table.sort(self.filteredList, function(a, b)
+		if a.isFavorite ~= b.isFavorite then
+			return a.isFavorite
+		end
+
 		if a.sortKey == b.sortKey then
 			return tostring(a.texture) < tostring(b.texture)
 		end
@@ -150,6 +156,9 @@ function TAV:UpdateDisplayList(searchString, usePatterns)
 	end
 
 	table.sort(self.filteredList, function(a, b)
+		if a.isFavorite ~= b.isFavorite then
+			return a.isFavorite
+		end
 		if a.priority ~= b.priority then
 			return a.priority < b.priority
 		end
@@ -164,6 +173,23 @@ end
 
 function TAV:GetAtlasInfo(atlasName)
 	return self.atlasMetadata[atlasName]
+end
+
+function TAV:IsTextureFavorite(texture)
+	return TAV.settings.favorites[texture]
+end
+
+function TAV:ToggleTextureFavorite(texture)
+	local favorite = TAV:IsTextureFavorite(texture)
+	favorite = not favorite and true or nil
+	TAV.settings.favorites[texture] = favorite
+
+	for _, info in ipairs(self.displayList) do
+		if info.texture == texture then
+			info.isFavorite = favorite
+			break
+		end
+	end
 end
 
 -------------------------------------------------
@@ -339,6 +365,18 @@ function TAV_DisplayContainerMixin:PatternCheckBoxOnClicK(value)
 	self:OnSearchChanged()
 end
 
+function TAV_DisplayContainerMixin:ToggleFavorite()
+	TAV:ToggleTextureFavorite(self.texture)
+	self:UpdateFavoriteButton()
+	self:OnSearchChanged()
+
+	-- Update tooltip
+	local onEnterFunc = TAV_ControlsPanel.FavoriteButton:GetScript("OnEnter")
+	if onEnterFunc then
+		onEnterFunc(TAV_ControlsPanel.FavoriteButton)
+	end
+end
+
 function TAV_DisplayContainerMixin:ToggleBorders()
 	TAV.settings.passiveBorders = not TAV.settings.passiveBorders
 	TAV_ControlsPanel.ToggleBordersButton.Icon:SetTexture(
@@ -499,8 +537,15 @@ function TAV_DisplayContainerMixin:DisplayTexture(texture)
 	self.Child.Texture:SetTexture(texture)
 	self.Child:Show()
 	TAV_ControlsPanel.FilePathBox:SetText(tostring(texture))
+	self:UpdateFavoriteButton()
 	PlaySound(SOUNDKIT.IG_ABILITY_PAGE_TURN)
 
+end
+
+function TAV_DisplayContainerMixin:UpdateFavoriteButton()
+	local isFavorite = TAV:IsTextureFavorite(self.texture)
+	TAV_ControlsPanel.FavoriteButton.Icon:SetDesaturated(not isFavorite)
+	TAV_ControlsPanel.FavoriteButton.tooltipText = isFavorite and BATTLE_PET_UNFAVORITE or BATTLE_PET_FAVORITE
 end
 
 function TAV_DisplayContainerMixin:UpdateChildSize()
@@ -675,6 +720,13 @@ function TAV_ListButtonMixin:Update(info)
 		color = GRAY_FONT_COLOR
 	end
 	self.Text:SetVertexColor(color:GetRGB())
+
+	self.Favorite:SetShown(info.isFavorite)
+	if info.isFavorite then
+		self.Text:SetPoint("RIGHT", self.Favorite, "LEFT", -4, 0)
+	else
+		self.Text:SetPoint("RIGHT", self, "RIGHT", -10, 0)
+	end
 
 	self:UpdateSelection()
 	self:UpdateTooltip()
