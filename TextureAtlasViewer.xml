@@ -33,6 +33,10 @@ https://raw.githubusercontent.com/Meorawr/wow-ui-schema/main/UI.xsd">
 			<OnLoad inherit="prepend">
 				self.Label:SetText(self.label);
 				self.Label:Show();
+
+				hooksecurefunc(self, "SetText", function() 
+					self:SetCursorPosition(0) 
+				end)
 			</OnLoad>
 			<OnEnterPressed>
 				self:ClearFocus();
@@ -168,8 +172,8 @@ https://raw.githubusercontent.com/Meorawr/wow-ui-schema/main/UI.xsd">
 			<Frame parentKey="LeftInset" useParentLevel="false" inherits="InsetFrameTemplate4">
 				<Size x="225"/>
 				<Anchors>
-					<Anchor point="TOPLEFT" x="1" y="-22"/>
-					<Anchor point="BOTTOMLEFT" x="1" y="2"/>
+					<Anchor point="TOPLEFT" x="7" y="-23"/>
+					<Anchor point="BOTTOM" y="3"/>
 				</Anchors>
 				<Layers>
 					<Layer level="BACKGROUND">
