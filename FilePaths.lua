@@ -2932,5 +2932,8 @@ _addon.FilePaths = {
 	[8539918] = "interface/gamepad/uiunitframeplayeronpartymanamask2xc60",
 	[8547016] = "interface/store/interstitialnewplayerexperiencec60",
 	[8547022] = "interface/store/interstitialnewplayerexperiencepart2c60",
+	[8549857] = "interface/housing/housingshowcasepanelleftbackgrounds2x",
 	[8578853] = "interface/splash/splash1217",
+	[8617086] = "interface/framegeneral/uiframetitandarkbackground",
+	[8640601] = "interface/delves/122delvesentrancebackgrounds",
 }
