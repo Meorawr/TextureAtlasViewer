@@ -2904,6 +2904,7 @@ _addon.FilePaths = {
 	[8452065] = "interface/framegeneral/uinotificationframec60",
 	[8452068] = "interface/framegeneral/uinotificationframe2xc60",
 	[8460543] = "interface/gamepad/gamepadbagcomponents",
+	[8472668] = "interface/petpaperdollframe/uipetpaperdollframe",
 	[8474115] = "interface/hud/uiroguecombopointsc60",
 	[8474117] = "interface/hud/uiroguecombopoints2xc60",
 	[8490350] = "interface/common/commonstatbarheavyc60",
